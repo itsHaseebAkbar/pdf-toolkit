@@ -45,11 +45,11 @@ py -3 -E -s -B -m unittest discover -s tests -v
 
 The tests use temporary synthetic PDFs and include a native Tk launch and preview check on Windows x64. A built executable can be checked using `PDF-Toolkit.exe --smoke-test --smoke-report smoke.json`; it renders a synthetic PDF, reorders and rotates its pages, exports a fresh file, and verifies the input remains unchanged. For a bug report, include the Windows and Python versions, steps, and the observed behavior. Share only a small synthetic PDF that reproduces the problem; do not attach private documents. For a proposed change, explain the workflow and add a regression test where practical.
 
-## License and credit
+## License
 
-Original concept by **Haseeb Akbar**. The original application code and documentation are available under the [MIT License](LICENSE). Keep the copyright and permission notice when redistributing copies or substantial portions. A link back to the original project is appreciated.
+Original application code and documentation are available under the [MIT No Attribution License (MIT-0)](LICENSE). Anyone may use, copy, modify, distribute, or sell the original code without asking permission or providing attribution. Created by Haseeb Akbar.
 
-Bundled PDF libraries and their notices are in [`pdf_toolkit/vendor/`](pdf_toolkit/vendor/). Font notices are in [`assets/fonts/`](assets/fonts/).
+Bundled fonts remain under their own licenses; see [assets/fonts](assets/fonts). Bundled PDF engines retain their own terms and notices in [pdf_toolkit/vendor](pdf_toolkit/vendor).
 
 ### Rebuild the executable (developers only)
 

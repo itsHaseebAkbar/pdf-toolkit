@@ -29,7 +29,7 @@ def licenses():
             raise ValueError(f'Invalid or missing notice: {name}')
         sections.append(name.encode('utf-8') + b'\n' + data + b'\n\n')
 
-    add('Application MIT license', (BASE / 'LICENSE').read_bytes())
+    add('Application MIT-0 license', (BASE / 'LICENSE').read_bytes())
     base = Path(sys.base_prefix)
     python_license = base / 'LICENSE.txt'
     if not python_license.is_file():

@@ -62,5 +62,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create $env:GITHUB_REF_NAME 'dist/PDF-Toolkit.exe' 'dist/PDF-Toolkit.exe.sha256' 'dist/THIRD-PARTY-NOTICES.txt' --verify-tag --repo $env:GITHUB_REPOSITORY --title "PDF Toolkit $env:GITHUB_REF_NAME" --notes 'Download the Windows x64 EXE and run it directly. Python and VS Code are not required. This build is unsigned; Windows may show a SmartScreen warning. SHA-256 and third-party notices are included.'
+          gh release create $env:GITHUB_REF_NAME 'dist/PDF-Toolkit.exe' 'dist/PDF-Toolkit.exe.sha256' 'dist/THIRD-PARTY-NOTICES.txt' --verify-tag --repo $env:GITHUB_REPOSITORY --title "PDF Toolkit $env:GITHUB_REF_NAME" --notes 'Download the Windows x64 EXE and run it directly. Python and VS Code are not required. This build is unsigned; Windows may show a SmartScreen warning. Original application code is MIT-0; bundled third-party licenses still apply. SHA-256 and third-party notices are included.'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
