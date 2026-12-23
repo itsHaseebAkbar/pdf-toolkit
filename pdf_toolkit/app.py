@@ -6,16 +6,16 @@ from threading import Thread
 import tkinter as tk
 from tkinter import filedialog, ttk
 
-from hos.shell import AppSpec, button, caption, hover_rows
-from hos.theme import BG, BODY, BORDER, FIELD, INK, MUTED, SELECT, SURFACE, WARNING
+from .controls import button, caption, hover_rows
+from .theme import BG, BODY, BORDER, FIELD, INK, MUTED, SELECT, SURFACE, WARNING
 from .engine import PageSpec, PdfToolkitError, _filename, export_pdf, export_text as extract_pdf_text, input_identity, inspect_pdf, split_pdf
 from .ranges import parse_queue_range
 
 
 class PdfToolkit(tk.Frame):
-    def __init__(self, parent, ctx):
+    def __init__(self, parent, status=None):
         super().__init__(parent, bg=BG)
-        self.ctx = ctx
+        self._status = status or (lambda *_: None)
         self.pages = []
         self.skipped_files = []
         self.busy = False
@@ -40,26 +40,26 @@ class PdfToolkit(tk.Frame):
         head = tk.Frame(outer, bg=BG)
         head.pack(fill='x')
         caption(head, 'PDF Toolkit', 26, INK, bold=True).pack(side='left')
-        self.add_button = button(head, 'Add PDFs…', self.add_pdfs, primary=True, text_only=True)
+        self.add_button = button(head, 'Add PDFs…', self.add_pdfs, primary=True)
         self.add_button.pack(side='right')
         caption(outer, 'Arrange pages in export order. Export text reads selectable text only (no OCR).',
                 10, MUTED, anchor='w').pack(fill='x', pady=(3, 8))
 
         controls = tk.Frame(outer, bg=BG)
         controls.pack(fill='x', pady=(0, 7))
-        self.up_button = button(controls, 'Move up', lambda: self.move(-1), text_only=True)
-        self.down_button = button(controls, 'Move down', lambda: self.move(1), text_only=True)
-        self.left_button = button(controls, 'Rotate left', lambda: self.rotate(-90), text_only=True)
-        self.right_button = button(controls, 'Rotate right', lambda: self.rotate(90), text_only=True)
+        self.up_button = button(controls, 'Move up', lambda: self.move(-1))
+        self.down_button = button(controls, 'Move down', lambda: self.move(1))
+        self.left_button = button(controls, 'Rotate left', lambda: self.rotate(-90))
+        self.right_button = button(controls, 'Rotate right', lambda: self.rotate(90))
         for control in (self.up_button, self.down_button, self.left_button, self.right_button):
             control.pack(side='left', padx=(0, 5))
         remove_row = tk.Frame(outer, bg=BG)
         remove_row.pack(fill='x', pady=(0, 7))
-        self.remove_button = button(remove_row, 'Remove from queue', self.remove_selected, text_only=True)
+        self.remove_button = button(remove_row, 'Remove from queue', self.remove_selected)
         self.remove_button.pack(side='left', padx=(0, 7))
-        self.range_button = button(remove_row, 'Select range\u2026', self.select_range, text_only=True)
+        self.range_button = button(remove_row, 'Select range\u2026', self.select_range)
         self.range_button.pack(side='left', padx=(0, 7))
-        self.details_button = button(remove_row, 'Show skipped files…', self.show_skipped_files, text_only=True)
+        self.details_button = button(remove_row, 'Show skipped files…', self.show_skipped_files)
         self.details_button.pack(side='left')
         self.details_button.pack_forget()
 
@@ -82,11 +82,11 @@ class PdfToolkit(tk.Frame):
         self.count.pack(side='right')
         outputs = tk.Frame(footer, bg=BG)
         outputs.pack(fill='x', pady=(5, 4))
-        self.export_button = button(outputs, 'Export one PDF…', self.export, primary=True, text_only=True)
-        self.split_button = button(outputs, 'Split PDF\u2026', self.split, text_only=True)
+        self.export_button = button(outputs, 'Export one PDF…', self.export, primary=True)
+        self.split_button = button(outputs, 'Split PDF\u2026', self.split)
         self.export_button.pack(side='left', padx=(0, 6))
         self.split_button.pack(side='left', padx=(0, 6))
-        self.text_button = button(outputs, 'Export text\u2026', self.export_text, text_only=True)
+        self.text_button = button(outputs, 'Export text\u2026', self.export_text)
         self.text_button.pack(side='left')
         self.feedback = caption(footer, '', 9, MUTED, anchor='w', justify='left', wraplength=580)
         self.feedback.pack(fill='x')
@@ -104,7 +104,7 @@ class PdfToolkit(tk.Frame):
         queue.grid_rowconfigure(1, weight=1)
         caption(queue, 'Page queue', 12, INK, bold=True).grid(row=0, column=0, columnspan=2, sticky='w', pady=(0, 4))
         self.table = ttk.Treeview(queue, columns=('position', 'name', 'page', 'rotation', 'folder'), show='headings',
-                                  selectmode='extended', style='Desk.Treeview', height=3, takefocus=True)
+                                  selectmode='extended', style='Pdf.Treeview', height=3, takefocus=True)
         for key, label, width, minimum, stretch in [
             ('position', 'Queue #', 78, 74, False), ('name', 'Source PDF', 160, 95, True),
             ('page', 'Source page', 106, 100, False), ('rotation', 'Rotation', 84, 66, False),
@@ -142,7 +142,7 @@ class PdfToolkit(tk.Frame):
         self._draw_preview()
 
     def show_status(self):
-        self.ctx.status(self.feedback_text, self.feedback_error)
+        self._status(self.feedback_text, self.feedback_error)
         self._queue_preview()
 
     def _preview_selection(self, _event=None):
@@ -256,7 +256,7 @@ class PdfToolkit(tk.Frame):
             elif self._preview_timer is None:
                 self._start_preview()
 
-        Thread(target=render, name='hos-pdf-preview').start()
+        Thread(target=render, name='pdf-preview').start()
         self._preview_poll = self.after(35, poll)
 
     def on_close(self):
@@ -287,7 +287,7 @@ class PdfToolkit(tk.Frame):
         self.feedback_text = message
         self.feedback_error = error
         self.feedback.configure(text=message, fg=WARNING if error else MUTED)
-        self.ctx.status(message, error)
+        self._status(message, error)
 
     def _indices(self):
         return sorted(int(iid) for iid in self.table.selection())
@@ -453,7 +453,7 @@ class PdfToolkit(tk.Frame):
             else:
                 self._report(value, True)
 
-        Thread(target=background, name='hos-pdf-task').start()
+        Thread(target=background, name='pdf-task').start()
         self.after(40, poll)
 
     def add_pdfs(self):
@@ -517,7 +517,7 @@ class PdfToolkit(tk.Frame):
         body = tk.Frame(dialog, bg=BG, padx=16, pady=13)
         body.pack(fill='both', expand=True)
         caption(body, 'Skipped PDF files', 18, INK, bold=True).pack(anchor='w', pady=(0, 8))
-        close = button(body, 'Close', dialog.destroy, text_only=True)
+        close = button(body, 'Close', dialog.destroy)
         close.pack(side='bottom', anchor='w', pady=(8, 0))
         details = tk.Text(body, wrap='word', bg=FIELD, fg=INK, font=(BODY, 10),
                           selectbackground=SELECT, selectforeground=INK, padx=7, pady=5)
@@ -592,8 +592,8 @@ class PdfToolkit(tk.Frame):
 
         bar = tk.Frame(body, bg=BG)
         bar.pack(fill='x', pady=(6, 0))
-        button(bar, label, submit, primary=True, text_only=True).pack(side='left', padx=(0, 6))
-        button(bar, 'Cancel', dialog.destroy, text_only=True).pack(side='left')
+        button(bar, label, submit, primary=True).pack(side='left', padx=(0, 6))
+        button(bar, 'Cancel', dialog.destroy).pack(side='left')
         dialog.bind('<Return>', submit)
         dialog.bind('<Escape>', lambda _: dialog.destroy())
         dialog.grab_set()
@@ -658,7 +658,3 @@ class PdfToolkit(tk.Frame):
             lambda: split_pdf(plan, Path(folder), stem, pages_per_file=size),
             lambda paths: self._report(f'Saved {len(plan)} page(s) across {len(paths)} PDF file(s) in {Path(folder)}.'),
         )
-
-
-APP = AppSpec('pdf-toolkit', 'PDF Toolkit', 'Arrange, merge, rotate, and split PDF pages locally.',
-              'PT', PdfToolkit, 'episode')

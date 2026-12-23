@@ -1,0 +1,64 @@
+name: Windows executable
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13.17'
+          architecture: x64
+      - name: Install locked build dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-build.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test source
+        shell: pwsh
+        run: |
+          python -B -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build standalone Windows x64 executable
+        shell: pwsh
+        run: |
+          python -B build_windows.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test exact executable without Python on PATH
+        shell: pwsh
+        run: |
+          $smoke = Join-Path $env:RUNNER_TEMP ('app-test-' + [guid]::NewGuid())
+          New-Item -ItemType Directory -Path $smoke | Out-Null
+          Copy-Item -LiteralPath 'dist/PDF-Toolkit.exe' -Destination $smoke
+          Push-Location $smoke
+          try {
+            $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+            Remove-Item Env:PYTHONHOME,Env:PYTHONPATH -ErrorAction SilentlyContinue
+            $smokeArgs = @('--smoke-test', '--workspace', (Join-Path $smoke 'workspace'), '--smoke-report', (Join-Path $smoke 'smoke-report.json'))
+            $p = Start-Process -FilePath './PDF-Toolkit.exe' -ArgumentList $smokeArgs -PassThru -Wait -WindowStyle Hidden
+            if ($p.ExitCode -ne 0) {
+              Get-ChildItem -LiteralPath $smoke -Recurse -File -Filter '*smoke*' | Where-Object Extension -in '.txt','.json' | ForEach-Object { Get-Content -LiteralPath $_.FullName }
+              throw "Executable smoke test failed: $($p.ExitCode)"
+            }
+            $report = Get-Content -LiteralPath (Join-Path $smoke 'smoke-report.json') | ConvertFrom-Json
+            if (-not $report.ok) { throw 'PDF smoke report failed' }
+          } finally { Pop-Location }
+      - name: Publish tested executable and checksums
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME 'dist/PDF-Toolkit.exe' 'dist/PDF-Toolkit.exe.sha256' 'dist/THIRD-PARTY-NOTICES.txt' --verify-tag --repo $env:GITHUB_REPOSITORY --title "PDF Toolkit $env:GITHUB_REF_NAME" --notes 'Download the Windows x64 EXE and run it directly. Python and VS Code are not required. This build is unsigned; Windows may show a SmartScreen warning. SHA-256 and third-party notices are included.'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

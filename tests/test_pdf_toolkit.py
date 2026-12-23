@@ -4,11 +4,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from apps.pdf_toolkit.dependency import pdf_module
-from apps.pdf_toolkit.ranges import parse_queue_range
-from apps.pdf_toolkit.preview import render_page
+from pdf_toolkit.dependency import pdf_module
+from pdf_toolkit.ranges import parse_queue_range
+from pdf_toolkit.preview import render_page
 
-from apps.pdf_toolkit.engine import (
+from pdf_toolkit.engine import (
     PageSpec, PdfToolkitError, export_pdf, export_text, input_identity, inspect_pdf, split_pdf,
 )
 
@@ -16,7 +16,7 @@ from apps.pdf_toolkit.engine import (
 class PdfToolkitTests(unittest.TestCase):
     def setUp(self):
         tests = Path(__file__).resolve().parent
-        scratch = self.enterContext(TemporaryDirectory(prefix='hos-pdf-tests-', dir=tests))
+        scratch = self.enterContext(TemporaryDirectory(prefix='pdf-toolkit-tests-', dir=tests))
         self.root = Path(scratch).resolve()
         self.assertTrue(self.root.is_relative_to(tests))
         self.enterContext(patch('socket.create_connection', side_effect=AssertionError('Network disabled')))

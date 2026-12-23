@@ -1,4 +1,4 @@
-"""Portfolio typography and colors for all H OS modules."""
+"""PDF Toolkit typography and local theme."""
 import atexit
 import os
 from pathlib import Path

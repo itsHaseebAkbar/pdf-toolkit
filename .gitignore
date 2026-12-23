@@ -2,6 +2,9 @@
 /storage/
 __pycache__/
 *.py[cod]
-/tests/hos-pdf-tests-*/
+/tests/pdf-toolkit-tests-*/
 /tests/pdf-native-*/
 *.pdf
+/build/
+/dist/
+*.spec

@@ -1,6 +1,8 @@
 # PDF Toolkit
 
-**Merge, split, rotate, reorder, and preview PDF pages offline on Windows.** PDF Toolkit is a desktop page organizer built with Python and Tkinter. It opens straight into the page queue; H OS, an account, and a PDF upload service are not required.
+**[Download Windows x64 .exe](https://github.com/itsHaseebAkbar/pdf-toolkit/releases/latest/download/PDF-Toolkit.exe)** · [Release notes and checksums](https://github.com/itsHaseebAkbar/pdf-toolkit/releases)
+
+**Merge, split, rotate, reorder, and preview PDF pages offline on Windows.** PDF Toolkit is a desktop page organizer built with Python and Tkinter. It opens straight into the page queue. No account, cloud upload, or external PDF tool is required.
 
 ## What it does
 
@@ -9,16 +11,20 @@
 - Export the entire queue or selected pages as one document, or split them into smaller PDFs.
 - Extract selectable PDF text into a text file.
 
-## Quick start
+## Download for Windows
 
-On a fresh checkout or a downloaded source ZIP, use **Windows x64** and **Python 3.11 or later with Tkinter**. Open PowerShell in the project folder:
+Open the [GitHub Releases](https://github.com/itsHaseebAkbar/pdf-toolkit/releases) page and download the Windows x64 executable when available. Run the single `PDF-Toolkit.exe` directly. You do not need Python, VS Code, or an installer. Unsigned builds may display a Windows SmartScreen warning; verify the release checksum before opening.
+
+## Develop from source
+
+For development only, use Windows x64 with Python 3.11 or later and Tkinter:
 
 ```powershell
 py -3 -m tkinter
 py -3 -E -s -B app.pyw
 ```
 
-The first command should open a Tk demo window; close it before running the second. The PDF libraries are already bundled, so there is no `pip install` step. Alternatively, double-click **Run PDF Toolkit.cmd**. It uses an adjacent `runtime\python\pythonw.exe` if one is present, or the installed Python launcher. The portable Python runtime is not included in the Git repository.
+The first command opens a Tk demo window; close it before running the second. The pinned PDF engines and fonts are already bundled. To rebuild the Windows executable, use a Windows x64 Python 3.13 environment with PyInstaller installed, and run `py -3.13 build_windows.py`. That script emits `dist/PDF-Toolkit.exe` with bundled fonts, verified raw PDF engines, and license resources. The GitHub Actions release workflow pins the build toolchain.
 
 ## Try it
 
@@ -37,10 +43,21 @@ Make two disposable PDFs, such as a two-page `Report.pdf` and a one-page `Append
 py -3 -E -s -B -m unittest discover -s tests -v
 ```
 
-The tests use temporary synthetic PDFs and include a native Tk launch and preview check on Windows x64. For a bug report, include the Windows and Python versions, steps, and the observed behavior. Share only a small synthetic PDF that reproduces the problem; do not attach private documents. For a proposed change, explain the workflow and add a regression test where practical.
+The tests use temporary synthetic PDFs and include a native Tk launch and preview check on Windows x64. A built executable can be checked using `PDF-Toolkit.exe --smoke-test --smoke-report smoke.json`; it renders a synthetic PDF, reorders and rotates its pages, exports a fresh file, and verifies the input remains unchanged. For a bug report, include the Windows and Python versions, steps, and the observed behavior. Share only a small synthetic PDF that reproduces the problem; do not attach private documents. For a proposed change, explain the workflow and add a regression test where practical.
 
 ## License and credit
 
 Original concept by **Haseeb Akbar**. The original application code and documentation are available under the [MIT License](LICENSE). Keep the copyright and permission notice when redistributing copies or substantial portions. A link back to the original project is appreciated.
 
-Bundled PDF libraries and their notices are in [`apps/pdf_toolkit/vendor/`](apps/pdf_toolkit/vendor/). Font notices are in [`assets/fonts/`](assets/fonts/).
+Bundled PDF libraries and their notices are in [`pdf_toolkit/vendor/`](pdf_toolkit/vendor/). Font notices are in [`assets/fonts/`](assets/fonts/).
+
+### Rebuild the executable (developers only)
+
+Use a dedicated Windows x64 Python 3.13 environment with Tk. Run:
+
+```powershell
+py -3.13 -m pip install --require-hashes --only-binary=:all: -r requirements-build.txt
+py -3.13 -B build_windows.py
+```
+
+The build produces `dist/PDF-Toolkit.exe`, a SHA-256 file and third-party notices. The tag-triggered release workflow tests the source and the exact executable before publishing. The executable is unsigned; check the publisher, release checksum and your security software before opening.

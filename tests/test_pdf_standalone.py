@@ -8,7 +8,7 @@ import tkinter as tk
 import unittest
 from unittest.mock import patch
 
-from apps.pdf_toolkit.dependency import pdf_module
+from pdf_toolkit.dependency import pdf_module
 
 
 def entrypoint():
@@ -33,12 +33,12 @@ class StandalonePdfTests(unittest.TestCase):
             original = document.read_bytes()
             root = tk.Tk()
             try:
-                view, close = entrypoint().create_window(root, fixture / 'empty-data')
+                view, close = entrypoint().create_window(root)
                 root.update()
                 self.assertEqual(root.title(), 'PDF Toolkit')
                 self.assertTrue(view.winfo_ismapped())
                 self.assertEqual(len(view.pages), 0)
-                with patch('apps.pdf_toolkit.app.filedialog.askopenfilenames',
+                with patch('pdf_toolkit.app.filedialog.askopenfilenames',
                            return_value=(str(document),)):
                     view.add_button.invoke()
                 deadline = monotonic() + 8

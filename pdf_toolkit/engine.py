@@ -252,7 +252,7 @@ def _staged_outputs(targets):
         _check_target(target)
     published = []
     try:
-        with TemporaryDirectory(prefix='.hos-pdf-', dir=folder) as staging_folder:
+        with TemporaryDirectory(prefix='.pdf-toolkit-', dir=folder) as staging_folder:
             staged = [Path(staging_folder) / f'{index}{target.suffix}'
                       for index, target in enumerate(targets)]
             yield staged
