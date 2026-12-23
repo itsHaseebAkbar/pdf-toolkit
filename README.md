@@ -1,0 +1,46 @@
+# PDF Toolkit
+
+**Merge, split, rotate, reorder, and preview PDF pages offline on Windows.** PDF Toolkit is a desktop page organizer built with Python and Tkinter. It opens straight into the page queue; H OS, an account, and a PDF upload service are not required.
+
+## What it does
+
+- Mix pages from several PDFs into one ordered queue, with a preview for the selected page.
+- Move, rotate, or remove queued pages. Select a range like `1,3-5` without changing the originals.
+- Export the entire queue or selected pages as one document, or split them into smaller PDFs.
+- Extract selectable PDF text into a text file.
+
+## Quick start
+
+On a fresh checkout or a downloaded source ZIP, use **Windows x64** and **Python 3.11 or later with Tkinter**. Open PowerShell in the project folder:
+
+```powershell
+py -3 -m tkinter
+py -3 -E -s -B app.pyw
+```
+
+The first command should open a Tk demo window; close it before running the second. The PDF libraries are already bundled, so there is no `pip install` step. Alternatively, double-click **Run PDF Toolkit.cmd**. It uses an adjacent `runtime\python\pythonw.exe` if one is present, or the installed Python launcher. The portable Python runtime is not included in the Git repository.
+
+## Try it
+
+Make two disposable PDFs, such as a two-page `Report.pdf` and a one-page `Appendix.pdf`, using Windows Print to PDF. Add both, preview the appendix, and rotate it if needed. Select `1,3` and choose **Selected pages** then **Export one PDF** to make a new two-page packet. The source files stay untouched, and existing output files are not overwritten.
+
+## Limits and privacy
+
+- PDF inputs and exports stay on your machine. The page queue is held in memory and is cleared when the app closes.
+- Text extraction is not OCR. Image-only scans do not gain selectable text.
+- Password-protected PDFs and PDFs with interactive forms, signatures, or document permissions are not supported. Exports contain the pages, not original annotations, bookmarks, or other document-level features.
+- Keep original files, especially signed or interactive documents. Output is a new document.
+
+## Tests and issues
+
+```powershell
+py -3 -E -s -B -m unittest discover -s tests -v
+```
+
+The tests use temporary synthetic PDFs and include a native Tk launch and preview check on Windows x64. For a bug report, include the Windows and Python versions, steps, and the observed behavior. Share only a small synthetic PDF that reproduces the problem; do not attach private documents. For a proposed change, explain the workflow and add a regression test where practical.
+
+## License and credit
+
+Original concept by **Haseeb Akbar**. The original application code and documentation are available under the [MIT License](LICENSE). Keep the copyright and permission notice when redistributing copies or substantial portions. A link back to the original project is appreciated.
+
+Bundled PDF libraries and their notices are in [`apps/pdf_toolkit/vendor/`](apps/pdf_toolkit/vendor/). Font notices are in [`assets/fonts/`](assets/fonts/).
