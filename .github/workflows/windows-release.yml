@@ -22,19 +22,21 @@ jobs:
       - name: Install locked build dependencies
         shell: pwsh
         run: |
-          python -m pip install --require-hashes --only-binary=:all: -r requirements-build.txt
+          python -m venv .build-venv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip check
+          ./.build-venv/Scripts/python.exe -m pip install --require-hashes --only-binary=:all: -r requirements-build.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./.build-venv/Scripts/python.exe -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Test source
         shell: pwsh
         run: |
-          python -B -m unittest discover -s tests -v
+          ./.build-venv/Scripts/python.exe -B -m unittest discover -s tests -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Build standalone Windows x64 executable
         shell: pwsh
         run: |
-          python -B build_windows.py
+          ./.build-venv/Scripts/python.exe -B build_windows.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Test exact executable without Python on PATH
         shell: pwsh
