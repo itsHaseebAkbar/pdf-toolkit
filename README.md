@@ -47,7 +47,7 @@ The tests use temporary synthetic PDFs and include a native Tk launch and previe
 
 ## License
 
-Original application code and documentation are available under the [MIT No Attribution License (MIT-0)](LICENSE). Anyone may use, copy, modify, distribute, or sell the original code without asking permission or providing attribution. Created by Haseeb Akbar.
+Original application code and documentation are available under the [MIT License](LICENSE). Anyone may use, copy, modify, distribute, or sell the original code without asking permission, provided the copyright and license notices are retained in copies or substantial portions. Created by Haseeb Akbar.
 
 Bundled fonts remain under their own licenses; see [assets/fonts](assets/fonts). Bundled PDF engines retain their own terms and notices in [pdf_toolkit/vendor](pdf_toolkit/vendor).
 
